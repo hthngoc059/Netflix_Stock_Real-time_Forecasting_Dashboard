@@ -1,0 +1,59 @@
+target:
+  label_col: "Target_Log_Return"
+  next_close_col: "Target_Next_Close"
+  horizon_days: 1
+
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+features:
+  - "Log_Return"
+  - "Intraday_Return"
+  - "Overnight_Gap"
+  - "Absolute_Return"
+  - "Close_SMA_Ratio_5"
+  - "Close_SMA_Ratio_10"
+  - "Close_SMA_Ratio_20"
+  - "RSI_14"
+  - "STOCH_K_14"
+  - "STOCH_D_3"
+  - "Bollinger_Position"
+  - "Bollinger_Width"
+  - "Rolling_Volatility_5"
+  - "Rolling_Volatility_21"
+  - "Log_Volume"
+  - "Volume_Ratio_20"
+  - "Return_Lag_1"
+  - "Return_Lag_2"
+  - "Return_Lag_3"
+  - "Return_Lag_5"
+  - "Absolute_Return_Lag_1"
+  - "Absolute_Return_Lag_2"
+  - "Absolute_Return_Lag_3"
+  - "Absolute_Return_Lag_5"
+
+training:
+  seed: 42
+  ridge_reg_params: [0.01, 0.05, 0.1, 0.5]
+  elasticnet_reg_params: [0.01, 0.05, 0.1]
+  rf_num_trees: [50, 100]
+  rf_max_depths: [3, 5]
+  gbt_max_iters: [30, 50]
+  gbt_max_depths: [2, 3]
+  gbt_step_sizes: [0.05, 0.1]
+
+backtest:
+  initial_train_ratio: 0.60
+  step_size: 25
+  min_test_size: 20
+
+alerts:
+  predicted_move_pct_threshold: 0.025
+  actual_return_pct_threshold: 0.030
+  volatility_zscore_threshold: 2.5
+  rsi_overbought: 70.0
+  rsi_oversold: 30.0
+  volume_spike_ratio: 2.0
+  consecutive_trend_days: 3

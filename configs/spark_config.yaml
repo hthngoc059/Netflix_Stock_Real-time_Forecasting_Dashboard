@@ -1,0 +1,17 @@
+spark:
+  app_name: "NetflixStockForecasting"
+  master: "local[*]"
+  driver_memory: "2g"
+  executor_memory: "2g"
+  shuffle_partitions: 8
+  adaptive_enabled: true
+  serializer: "org.apache.spark.serializer.KryoSerializer"
+  timezone: "UTC"
+  kafka_package: "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7"
+
+streaming:
+  trigger_interval_seconds: 10
+  max_offsets_per_trigger: 50
+  history_cache_size: 60
+  min_history_rows: 22
+  max_gap_days: 45
