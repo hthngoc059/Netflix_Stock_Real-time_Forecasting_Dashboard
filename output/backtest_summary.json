@@ -1,0 +1,14 @@
+{
+  "model_name": "LinearRegression_ElasticNet",
+  "num_folds": 16,
+  "total_out_of_sample_days": 395,
+  "overall_price_mae": 8.712,
+  "overall_price_mse": 182.0327,
+  "overall_price_rmse": 13.492,
+  "overall_return_rmse": 0.02671,
+  "overall_directional_accuracy": 52.15,
+  "overall_strategy_return_pct": -21.85,
+  "overall_buy_hold_return_pct": -21.85,
+  "mean_fold_price_rmse": 12.4746,
+  "std_fold_price_rmse": 5.9798
+}

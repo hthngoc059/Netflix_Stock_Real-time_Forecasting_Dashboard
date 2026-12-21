@@ -1,4 +1,16 @@
 from typing import Dict, Optional
+
+import os
+import sys
+os.environ["JAVA_HOME"] = r"C:\Program Files\Java\jdk-17"
+os.environ["PATH"] = r"C:\Program Files\Java\jdk-17\bin;" + os.environ.get("PATH", "")
+os.environ["HADOOP_HOME"] = os.path.expanduser(r"~\winutils")
+os.environ["hadoop.home.dir"] = os.path.expanduser(r"~\winutils")
+os.environ["PATH"] = os.path.expanduser(r"~\winutils\bin") + ";" + os.environ.get("PATH", "")
+
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
+
 from pyspark.sql import SparkSession
 
 from src.utils.config_loader import get_spark_config

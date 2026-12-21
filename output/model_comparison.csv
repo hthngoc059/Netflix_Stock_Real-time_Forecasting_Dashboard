@@ -1,0 +1,14 @@
+model_name,model_type,deployable_spark_pipeline,n_samples,price_mae,price_mse,price_rmse,price_mape,price_r2,return_mae,return_mse,return_rmse,directional_accuracy
+Naive_Persistence,baseline,False,149,8.9154,207.5615,14.407,1.6553,0.9603,0.016355,0.000866,0.029436,0.0
+LinearRegression_ElasticNet,spark_mllib,True,149,8.9199,208.3929,14.4358,1.6569,0.9602,0.01636,0.000869,0.029485,50.34
+LinearRegression_Ridge,spark_mllib,True,149,9.0921,210.6653,14.5143,1.6878,0.9597,0.016658,0.000875,0.029576,46.98
+GeneralizedLinearRegression,spark_mllib,True,149,9.0921,210.6653,14.5143,1.6878,0.9597,0.016658,0.000875,0.029576,46.98
+StackingEnsemble_SparkML,ensemble,True,149,9.1175,211.485,14.5425,1.6901,0.9596,0.016674,0.000873,0.029552,44.97
+AR_5_Fallback,time_series,False,149,9.0539,212.5019,14.5774,1.6836,0.9594,0.016623,0.000888,0.029802,49.66
+RandomForestRegressor,spark_mllib,True,149,9.2725,217.1196,14.735,1.7187,0.9585,0.016932,0.00089,0.02983,46.31
+WeightedEnsemble_SparkML,ensemble,True,149,9.4748,220.7697,14.8583,1.7577,0.9578,0.017314,0.000902,0.030033,42.28
+Hybrid_AR_5_Fallback_SparkGBT,hybrid,False,149,9.8666,220.9132,14.8632,1.8384,0.9578,0.01815,0.000897,0.029947,42.95
+DecisionTreeRegressor,spark_mllib,True,149,9.3254,226.6919,15.0563,1.7334,0.9567,0.017068,0.00093,0.030502,51.68
+Hybrid_Linear_GBT,hybrid,True,149,9.737,230.2861,15.1752,1.8146,0.956,0.017833,0.000945,0.030734,47.65
+GBTRegressor,spark_mllib,True,149,9.9633,239.7162,15.4828,1.8497,0.9542,0.018197,0.00097,0.031145,44.97
+FMRegressor,spark_mllib,True,149,10.279,245.2624,15.6609,1.9356,0.9531,0.018954,0.00104,0.032247,46.31
