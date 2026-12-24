@@ -1,0 +1,9 @@
+# Spark experiment models - not required for deployment
+models/tuned/
+
+# Hadoop/Spark checksum files
+*.crc
+
+# Python cache
+__pycache__/
+*.pyc
