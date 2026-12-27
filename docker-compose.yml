@@ -3,18 +3,144 @@ services:
     build:
       context: ./spark
       dockerfile: Dockerfile
-
     container_name: netflix-spark
-
     ports:
       - "8888:8888"
-
     volumes:
       - ./notebooks:/app/notebooks
       - ./src:/app/src
+      - ./configs:/app/configs
       - ./data:/app/data
       - ./models:/app/models
       - ./output:/app/output
       - ./checkpoints:/app/checkpoints
-
+      - ./config.py:/app/config.py
+    environment:
+      - PYTHONPATH=/app
     working_dir: /app
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: netflix-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/2181'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: netflix-kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  kafka-init:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.producer
+    container_name: netflix-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs
+      - ./config.py:/app/config.py
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_TOPIC=${KAFKA_TOPIC:-nflx-stock-stream}
+      - KAFKA_NUM_PARTITIONS=${KAFKA_NUM_PARTITIONS:-3}
+      - KAFKA_REPLICATION_FACTOR=${KAFKA_REPLICATION_FACTOR:-1}
+    command: ["python", "-m", "src.streaming.kafka_admin"]
+    restart: "no"
+
+  producer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.producer
+    container_name: netflix-producer
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs
+      - ./data:/app/data
+      - ./config.py:/app/config.py
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_TOPIC=${KAFKA_TOPIC:-nflx-stock-stream}
+      - TICKER=${TICKER:-NFLX}
+      - PRODUCER_MODE=${PRODUCER_MODE:-auto}
+      - POLL_INTERVAL_SECONDS=${POLL_INTERVAL_SECONDS:-5}
+      - WARMUP_DAYS=${WARMUP_DAYS:-35}
+    restart: unless-stopped
+
+  spark-streaming:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streaming
+    container_name: netflix-spark-streaming
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./output:/app/output
+      - ./checkpoints:/app/checkpoints
+      - ./config.py:/app/config.py
+    environment:
+      - PYTHONPATH=/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_TOPIC=${KAFKA_TOPIC:-nflx-stock-stream}
+      - SPARK_MASTER=${SPARK_MASTER:-local[*]}
+      - SPARK_SHUFFLE_PARTITIONS=${SPARK_SHUFFLE_PARTITIONS:-8}
+      - SPARK_LOG_LEVEL=${SPARK_LOG_LEVEL:-WARN}
+      - HISTORY_WINDOW_DAYS=${HISTORY_WINDOW_DAYS:-90}
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    container_name: netflix-dashboard
+    depends_on:
+      - spark-streaming
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./src:/app/src
+      - ./configs:/app/configs
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./output:/app/output
+      - ./config.py:/app/config.py
+    environment:
+      - PYTHONPATH=/app
+      - DASHBOARD_REFRESH_SECONDS=${DASHBOARD_REFRESH_SECONDS:-5}
+    restart: unless-stopped

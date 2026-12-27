@@ -1,0 +1,17 @@
+spark:
+  app_name: "Netflix_RealTime_Forecasting_Streaming"
+  master: "local[*]"
+  log_level: "WARN"
+  shuffle_partitions: 8
+  adaptive_enabled: true
+  trigger_interval: "5 seconds"
+  max_offsets_per_trigger: 100
+  history_window_days: 90
+  driver_memory: "2g"
+  executor_memory: "2g"
+  checkpoint_dir: "/app/checkpoints/streaming_predictions"
+  streaming_cache_path: "/app/data/streaming_cache/history.parquet"
+  output_predictions_parquet: "/app/output/streaming_predictions/parquet"
+  output_predictions_json: "/app/output/streaming_predictions/json"
+  output_alerts_parquet: "/app/output/streaming_alerts/parquet"
+  output_alerts_json: "/app/output/streaming_alerts/json"

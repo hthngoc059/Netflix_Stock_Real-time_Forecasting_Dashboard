@@ -1,0 +1,12 @@
+kafka:
+  bootstrap_servers: "kafka:9092"
+  topic: "nflx-stock-stream"
+  num_partitions: 3
+  replication_factor: 1
+  consumer_group: "nflx-spark-streaming-group"
+  starting_offsets: "earliest"
+  ticker: "NFLX"
+  producer_mode: "auto"
+  poll_interval_seconds: 5
+  warmup_days: 35
+  history_period: "120d"

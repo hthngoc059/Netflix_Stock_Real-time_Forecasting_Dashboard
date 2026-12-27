@@ -4,3 +4,10 @@ numpy
 jupyter
 ipykernel
 setuptools
+kafka-python
+yfinance
+streamlit
+plotly
+pyyaml
+pyarrow
+pytest
