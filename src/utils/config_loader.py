@@ -92,3 +92,32 @@ def load_model_and_alert_config() -> Dict[str, Any]:
             "reversal_min_pred": float(os.getenv("ALERT_REVERSAL_MIN_PRED", alert_cfg.get("reversal_min_pred", 0.001))),
         },
     }
+
+
+
+
+def get_kafka_config() -> Dict[str, Any]:
+    """M3-compatible wrapper returning nested {kafka, producer} dict.
+
+    Adapted from Member 3's config_loader.py (branch kafka-producer)
+    so any M3-style caller can still read the config via the old API.
+    """
+    cfg = load_kafka_config()
+    return {
+        "kafka": {
+            "bootstrap_servers": cfg["bootstrap_servers"],
+            "topic": cfg["topic"],
+            "num_partitions": cfg["num_partitions"],
+            "replication_factor": cfg["replication_factor"],
+            "consumer_group": cfg["consumer_group"],
+            "starting_offsets": cfg["starting_offsets"],
+        },
+        "producer": {
+            "ticker": cfg["ticker"],
+            "history_period": cfg["history_period"],
+            "interval": "1d",
+            "poll_interval_seconds": cfg["poll_interval_seconds"],
+            "warmup_days": cfg["warmup_days"],
+            "request_timeout_seconds": 15,
+        },
+    }

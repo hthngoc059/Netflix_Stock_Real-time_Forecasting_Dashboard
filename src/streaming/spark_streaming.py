@@ -16,6 +16,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.features.feature_pipeline import build_features
 from src.streaming.alert_system import apply_alerts
+from src.streaming.schemas import get_kafka_spark_schema, validate_stock_message  # ← M3 module
 from src.utils.config_loader import (
     load_kafka_config,
     load_model_and_alert_config,
@@ -26,18 +27,8 @@ from src.utils.spark_session import get_spark_session
 
 logger = get_logger("spark_streaming")
 
-KAFKA_MESSAGE_SCHEMA = StructType([
-    StructField("Ticker", StringType(), True),
-    StructField("Date", StringType(), True),
-    StructField("Open", DoubleType(), True),
-    StructField("High", DoubleType(), True),
-    StructField("Low", DoubleType(), True),
-    StructField("Close", DoubleType(), True),
-    StructField("Adj Close", DoubleType(), True),
-    StructField("Volume", LongType(), True),
-    StructField("Event_Time", StringType(), True),
-    StructField("Source", StringType(), True),
-])
+
+KAFKA_MESSAGE_SCHEMA = get_kafka_spark_schema()
 
 HISTORY_SCHEMA = StructType([
     StructField("Ticker", StringType(), True),
@@ -95,6 +86,20 @@ def _load_model_metadata(metadata_path: str) -> dict:
         return json.load(f)
 
 
+def _validate_batch_rows(df: DataFrame, batch_id: int) -> None:
+    """Validate incoming Kafka messages bằng validate_stock_message (từ schemas.py M3)."""
+    
+    for row in df.select(
+        "Ticker", "Date", "Open", "High", "Low", "Close", "Adj Close",
+        "Volume", "Event_Time", "Source"
+    ).collect():
+        msg = row.asDict()
+        try:
+            validate_stock_message(msg)
+        except ValueError as exc:
+            logger.warning("Batch %d: bỏ qua message không hợp lệ: %s | row=%s", batch_id, exc, msg)
+
+
 def _update_history_cache(
     spark: SparkSession,
     batch_df: DataFrame,
@@ -122,7 +127,7 @@ def _update_history_cache(
         .orderBy(F.asc("Date"))
     )
 
-    # Materialize bounded window so overwriting the cache never collides with lazy reads.
+    
     rows = merged.collect()
     history_df = spark.createDataFrame(rows, schema=HISTORY_SCHEMA)
 
@@ -186,6 +191,9 @@ def run_streaming_pipeline() -> None:
     def process_micro_batch(batch_df: DataFrame, batch_id: int) -> None:
         if batch_df.isEmpty():
             return
+
+        
+        _validate_batch_rows(batch_df, batch_id)
 
         dedup_w = Window.partitionBy("Date").orderBy(F.desc("Event_Time"))
         latest_batch = (

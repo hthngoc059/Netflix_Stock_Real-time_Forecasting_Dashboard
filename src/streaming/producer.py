@@ -15,6 +15,7 @@ except ImportError:
     yf = None
 
 from src.streaming.kafka_admin import ensure_topic
+from src.streaming.schemas import validate_stock_message   
 from src.utils.config_loader import PROJECT_ROOT, load_kafka_config
 from src.utils.logger import get_logger
 
@@ -62,7 +63,7 @@ def normalize_ohlcv_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 def build_stock_message(ticker: str, row: Dict[str, Any], source: str) -> Dict[str, Any]:
     close_val = float(row["Close"])
     adj_close = float(row.get("Adj Close", close_val))
-    return {
+    msg = {
         "Ticker": ticker,
         "Date": str(row["Date"])[:10],
         "Open": round(float(row["Open"]), 6),
@@ -74,6 +75,8 @@ def build_stock_message(ticker: str, row: Dict[str, Any], source: str) -> Dict[s
         "Event_Time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "Source": source,
     }
+    validate_stock_message(msg)   
+    return msg
 
 
 def fetch_yfinance_history(ticker: str, period: str = "120d", interval: str = "1d") -> pd.DataFrame:
