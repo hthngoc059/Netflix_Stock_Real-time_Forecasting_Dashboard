@@ -1,0 +1,16 @@
+model:
+  model_path: "/app/models/best_model"
+  metadata_path: "/app/models/model_metadata.json"
+  target_column: "Next_Day_Log_Return"
+  prediction_column: "prediction"
+
+alerts:
+  return_pct_threshold: 0.025
+  predicted_move_pct_threshold: 0.015
+  volatility_threshold: 0.035
+  volatility_ratio_threshold: 1.5
+  rsi_overbought: 70.0
+  rsi_oversold: 30.0
+  volume_spike_ratio: 2.0
+  reversal_min_return: 0.005
+  reversal_min_pred: 0.001

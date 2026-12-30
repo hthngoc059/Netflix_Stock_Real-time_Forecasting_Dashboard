@@ -1,0 +1,27 @@
+FROM apache/spark:3.5.7
+
+USER root
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    pyspark==3.5.7 \
+    pandas \
+    numpy \
+    pyarrow \
+    pyyaml
+
+RUN mkdir -p /tmp/ivy && \
+    printf 'print("Kafka jars resolved")\n' > /tmp/resolve_jars.py && \
+    /opt/spark/bin/spark-submit \
+      --master local[1] \
+      --conf spark.jars.ivy=/tmp/ivy \
+      --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7 \
+      /tmp/resolve_jars.py && \
+    cp -n /tmp/ivy/jars/*.jar /opt/spark/jars/ && \
+    rm -rf /tmp/ivy /tmp/resolve_jars.py
+
+ENV PYSPARK_PYTHON=python3
+ENV PYTHONPATH=/app
+
+CMD ["/opt/spark/bin/spark-submit", "/app/src/streaming/spark_streaming.py"]
